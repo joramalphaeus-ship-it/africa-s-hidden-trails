@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { createClient } from "@supabase/supabase-js";
 
 const Schema = z.object({
   phone: z.string().regex(/^(2547|2541)\d{8}$/, "Phone must be 2547XXXXXXXX or 2541XXXXXXXX"),
   amount: z.number().int().min(1).max(150000),
   plan: z.enum(["silver", "gold", "platinum"]),
+  accessToken: z.string().min(10),
 });
 
 const env = (name: string) => {
@@ -29,10 +30,19 @@ async function getAccessToken() {
 }
 
 export const initiateStkPush = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((d) => Schema.parse(d))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+  .handler(async ({ data }) => {
+    // Verify the user's Supabase access token
+    const supabase = createClient(env("SUPABASE_URL"), env("SUPABASE_PUBLISHABLE_KEY"), {
+      global: { headers: { Authorization: `Bearer ${data.accessToken}` } },
+      auth: { persistSession: false, autoRefreshToken: false, storage: undefined },
+    });
+    const { data: claims, error: claimsErr } = await supabase.auth.getClaims(data.accessToken);
+    if (claimsErr || !claims?.claims?.sub) {
+      throw new Error("Unauthorized: please sign in again");
+    }
+    const userId = claims.claims.sub as string;
+
     const { token, base } = await getAccessToken();
 
     const shortcode = env("MPESA_SHORTCODE");
@@ -62,7 +72,7 @@ export const initiateStkPush = createServerFn({ method: "POST" })
     });
     const j = await r.json();
     if (!r.ok || j.ResponseCode !== "0") {
-      throw new Error(j.errorMessage || j.ResponseDescription || "STK push failed");
+      return { ok: false, message: j.errorMessage || j.ResponseDescription || "STK push failed" };
     }
 
     await supabase.from("mpesa_transactions").insert({
