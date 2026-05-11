@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Compass, Instagram, Youtube, Twitter } from "lucide-react";
+import { Compass, Instagram, Youtube, Twitter, Mail, MessageCircle } from "lucide-react";
+import { CONTACT, waLink } from "@/lib/contact";
 
 export function SiteFooter() {
   return (
@@ -30,14 +31,23 @@ export function SiteFooter() {
             <li><Link to="/explore" className="hover:text-foreground">Explore</Link></li>
             <li><Link to="/safety" className="hover:text-foreground">Safety Center</Link></li>
             <li><Link to="/membership" className="hover:text-foreground">Membership</Link></li>
+            <li><Link to="/community" className="hover:text-foreground">Community</Link></li>
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold mb-4">Company</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/about" className="hover:text-foreground">About</Link></li>
-            <li><a href="#" className="hover:text-foreground">Partners</a></li>
-            <li><a href="#" className="hover:text-foreground">Contact</a></li>
+          <h4 className="text-sm font-semibold mb-4">Contact</h4>
+          <ul className="space-y-3 text-sm text-muted-foreground">
+            <li>
+              <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2 hover:text-foreground">
+                <Mail className="size-4 text-gold" /> {CONTACT.email}
+              </a>
+            </li>
+            <li>
+              <a href={waLink("Hi Hidden Gems!")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-foreground">
+                <MessageCircle className="size-4 text-emerald" /> WhatsApp {CONTACT.whatsappDisplay}
+              </a>
+            </li>
+            <li><Link to="/about" className="hover:text-foreground">About us</Link></li>
           </ul>
         </div>
       </div>
