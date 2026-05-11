@@ -1,28 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Search, ShieldCheck, Sparkles, MapPin, Compass, Heart, Users, Zap, Star } from "lucide-react";
-import heroImg from "@/assets/hero-africa.jpg";
-import lagoonImg from "@/assets/gem-lagoon.jpg";
-import cultureImg from "@/assets/gem-culture.jpg";
-import waterfallImg from "@/assets/gem-waterfall.jpg";
-import hikeImg from "@/assets/gem-hike.jpg";
+import { ArrowRight, Search, ShieldCheck, Sparkles, MapPin, Compass, Heart, Users, Zap, Star, Mail, MessageCircle } from "lucide-react";
+import { destinations, heroVideos } from "@/data/destinations";
+import { CONTACT, waLink } from "@/lib/contact";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Hidden Gems Africa — Discover Authentic Travel, Safely" },
       { name: "description", content: "Discover Africa's hidden destinations with verified safety guidance, local guides, and AI-powered trip planning." },
-      { property: "og:image", content: "/og.jpg" },
     ],
   }),
   component: HomePage,
 });
-
-const gems = [
-  { img: lagoonImg, name: "Wasini Secret Lagoon", country: "Kenya", tag: "Coast", price: "from $89" },
-  { img: waterfallImg, name: "Sipi Hidden Falls", country: "Uganda", tag: "Nature", price: "from $45" },
-  { img: cultureImg, name: "Loita Hills Cultural Walk", country: "Kenya", tag: "Culture", price: "from $120" },
-  { img: hikeImg, name: "Mt. Meru Sunrise Trek", country: "Tanzania", tag: "Adventure", price: "from $210" },
-];
 
 const features = [
   { icon: Sparkles, title: "Hidden Gems", desc: "Curated, off-the-beaten-path destinations chosen by locals — not algorithms." },
@@ -32,17 +21,22 @@ const features = [
 ];
 
 export default function HomePage() {
+  const featured = destinations.slice(0, 4);
+
   return (
     <>
       {/* HERO */}
       <section className="relative -mt-24 min-h-[100svh] flex items-center overflow-hidden">
-        <img
-          src={heroImg}
-          alt="Aerial view of a hidden African landscape with waterfall and acacia tree at golden hour"
-          width={1920}
-          height={1080}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="https://images.unsplash.com/photo-1547471080-7cc2caa01a7e?auto=format&fit=crop&w=1920&q=80"
           className="absolute inset-0 size-full object-cover"
-        />
+        >
+          <source src={heroVideos[0]} type="video/mp4" />
+        </video>
         <div className="absolute inset-0 bg-hero-overlay" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
 
@@ -60,33 +54,19 @@ export default function HomePage() {
               guides — all in one safe, intelligent platform.
             </p>
 
-            {/* Search */}
             <div className="mt-10 glass rounded-2xl p-2 flex flex-col sm:flex-row gap-2 max-w-2xl shadow-elevated">
               <div className="flex-1 flex items-center gap-3 px-4 py-3">
                 <Search className="size-5 text-muted-foreground" />
-                <input
-                  placeholder="Search destinations, activities, countries…"
-                  className="bg-transparent outline-none w-full placeholder:text-muted-foreground"
-                />
+                <input placeholder="Search destinations, activities, countries…" className="bg-transparent outline-none w-full placeholder:text-muted-foreground" />
               </div>
-              <Link
-                to="/explore"
-                className="rounded-xl px-6 py-3 bg-gradient-to-r from-gold to-gold/80 text-gold-foreground font-medium inline-flex items-center justify-center gap-2 hover:shadow-glow transition-shadow"
-              >
+              <Link to="/explore" className="rounded-xl px-6 py-3 bg-gradient-to-r from-gold to-gold/80 text-gold-foreground font-medium inline-flex items-center justify-center gap-2 hover:shadow-glow transition-shadow">
                 Explore <ArrowRight className="size-4" />
               </Link>
             </div>
 
             <div className="mt-12 flex flex-wrap gap-8 text-sm text-muted-foreground">
-              {[
-                ["1,200+", "Hidden gems"],
-                ["54", "Countries"],
-                ["4.9★", "Traveler rating"],
-              ].map(([n, l]) => (
-                <div key={l}>
-                  <div className="text-2xl font-display text-foreground">{n}</div>
-                  <div>{l}</div>
-                </div>
+              {[["1,200+", "Hidden gems"], ["54", "Countries"], ["4.9★", "Traveler rating"]].map(([n, l]) => (
+                <div key={l}><div className="text-2xl font-display text-foreground">{n}</div><div>{l}</div></div>
               ))}
             </div>
           </div>
@@ -124,26 +104,17 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {gems.map((g) => (
-            <article key={g.name} className="group rounded-2xl overflow-hidden glass hover:shadow-elevated transition-all">
+          {featured.map((g) => (
+            <article key={g.id} className="group rounded-2xl overflow-hidden glass hover:shadow-elevated transition-all">
               <div className="relative aspect-[4/5] overflow-hidden">
-                <img
-                  src={g.img}
-                  alt={g.name}
-                  loading="lazy"
-                  width={1024}
-                  height={1280}
-                  className="size-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
+                <img src={g.image} alt={g.name} loading="lazy" className="size-full object-cover group-hover:scale-105 transition-transform duration-700" />
                 <span className="absolute top-3 left-3 glass rounded-full px-3 py-1 text-xs">{g.tag}</span>
               </div>
               <div className="p-5">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <MapPin className="size-3.5" /> {g.country}
-                </div>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" /> {g.country}</div>
                 <h3 className="text-lg mt-1.5">{g.name}</h3>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="text-sm text-gold">{g.price}</span>
+                  <span className="text-sm text-gold">from {g.price}</span>
                   <div className="flex items-center gap-1 text-xs"><Star className="size-3.5 fill-gold text-gold" /> 4.9</div>
                 </div>
               </div>
@@ -161,15 +132,10 @@ export default function HomePage() {
                 <ShieldCheck className="size-4" /> Safety Center
               </span>
               <h2 className="mt-4 text-4xl sm:text-5xl font-semibold">Travel with confidence, not guesswork.</h2>
-              <p className="mt-5 text-muted-foreground">
-                Live safety scores, scam alerts, weather, health advisories, local
-                customs and emergency contacts — verified by our local network.
-              </p>
+              <p className="mt-5 text-muted-foreground">Live safety scores, scam alerts, weather, health advisories, local customs and emergency contacts — verified by our local network.</p>
               <ul className="mt-8 space-y-3 text-sm">
                 {["Real-time safe & unsafe zones", "Verified emergency contacts", "Scam & fraud alerts", "Weather and health advisories"].map((t) => (
-                  <li key={t} className="flex items-center gap-3">
-                    <span className="size-1.5 rounded-full bg-gold" /> {t}
-                  </li>
+                  <li key={t} className="flex items-center gap-3"><span className="size-1.5 rounded-full bg-gold" /> {t}</li>
                 ))}
               </ul>
               <Link to="/safety" className="mt-10 inline-flex items-center gap-2 rounded-full px-6 py-3 bg-emerald text-emerald-foreground font-medium hover:opacity-90 transition">
@@ -177,61 +143,27 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="relative min-h-[400px] lg:min-h-full">
-              <img src={hikeImg} alt="Hiker silhouette at sunrise above the clouds" loading="lazy" width={1024} height={1280} className="absolute inset-0 size-full object-cover" />
+              <img src={destinations[7].image} alt={destinations[7].name} loading="lazy" className="absolute inset-0 size-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-l from-transparent to-card/60" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* MEMBERSHIP CTA */}
+      {/* CONTACT */}
       <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="text-center max-w-2xl mx-auto">
-          <p className="text-sm uppercase tracking-widest text-gold mb-3">Membership</p>
-          <h2 className="text-4xl sm:text-5xl font-semibold">Unlock the full continent.</h2>
-          <p className="mt-4 text-muted-foreground">From free discovery to platinum concierge — choose how you travel.</p>
-        </div>
-        <div className="mt-14 grid md:grid-cols-3 gap-5">
-          {[
-            { name: "Silver", price: "$5", per: "/mo", features: ["Offline maps", "Custom itineraries", "Budget tools"], featured: false },
-            { name: "Gold", price: "$15", per: "/mo", features: ["AI travel assistant", "VIP hidden locations", "Hotel & tour discounts", "Emergency concierge"], featured: true },
-            { name: "Platinum", price: "$50", per: "/mo", features: ["Dedicated consultant", "Airport assistance", "Exclusive events", "Premium experiences"], featured: false },
-          ].map((p) => (
-            <div
-              key={p.name}
-              className={`rounded-3xl p-8 transition-all ${
-                p.featured
-                  ? "bg-gradient-to-br from-gold/95 to-gold/70 text-gold-foreground shadow-glow scale-[1.02]"
-                  : "glass hover:bg-white/10"
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-2xl">{p.name}</h3>
-                {p.featured && <span className="text-xs px-2.5 py-1 rounded-full bg-background/20">Most loved</span>}
-              </div>
-              <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-5xl font-display">{p.price}</span>
-                <span className={p.featured ? "text-gold-foreground/70" : "text-muted-foreground"}>{p.per}</span>
-              </div>
-              <ul className="mt-8 space-y-3 text-sm">
-                {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2">
-                    <Sparkles className="size-3.5" /> {f}
-                  </li>
-                ))}
-              </ul>
-              <Link
-                to="/membership"
-                className={`mt-10 block text-center rounded-full px-6 py-3 font-medium transition ${
-                  p.featured
-                    ? "bg-background text-foreground hover:opacity-90"
-                    : "bg-white/10 hover:bg-white/15"
-                }`}
-              >
-                Choose {p.name}
-              </Link>
-            </div>
-          ))}
+        <div className="rounded-3xl glass p-10 lg:p-16 text-center">
+          <p className="text-sm uppercase tracking-widest text-gold mb-3">Talk to a human</p>
+          <h2 className="text-4xl sm:text-5xl font-semibold">We plan trips with you, not for you.</h2>
+          <p className="mt-4 text-muted-foreground max-w-xl mx-auto">Reach our founder & travel concierge directly — answers within minutes during East Africa hours.</p>
+          <div className="mt-8 flex flex-wrap gap-3 justify-center">
+            <a href={waLink("Hi! I'd love help planning a trip.")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-6 py-3 bg-emerald text-emerald-foreground font-medium hover:opacity-90">
+              <MessageCircle className="size-4" /> WhatsApp {CONTACT.whatsappDisplay}
+            </a>
+            <a href={`mailto:${CONTACT.email}`} className="inline-flex items-center gap-2 rounded-full px-6 py-3 glass hover:bg-white/10">
+              <Mail className="size-4" /> {CONTACT.email}
+            </a>
+          </div>
         </div>
       </section>
 
