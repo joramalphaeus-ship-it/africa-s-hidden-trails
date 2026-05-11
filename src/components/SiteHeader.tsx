@@ -1,15 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { Compass } from "lucide-react";
+import { Compass, LayoutDashboard } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 const nav = [
   { to: "/", label: "Home" },
   { to: "/explore", label: "Explore" },
   { to: "/safety", label: "Safety" },
+  { to: "/community", label: "Community" },
   { to: "/membership", label: "Membership" },
-  { to: "/about", label: "About" },
 ] as const;
 
 export function SiteHeader() {
+  const { user } = useAuth();
   return (
     <header className="fixed top-0 inset-x-0 z-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-4">
@@ -18,7 +20,7 @@ export function SiteHeader() {
             <span className="grid place-items-center size-9 rounded-full bg-gradient-to-br from-gold to-gold/60 text-gold-foreground shadow-glow">
               <Compass className="size-5" />
             </span>
-            <span className="font-display text-lg tracking-tight">
+            <span className="font-display text-lg tracking-tight hidden sm:inline">
               Hidden Gems <span className="text-gradient-gold">Africa</span>
             </span>
           </Link>
@@ -34,12 +36,15 @@ export function SiteHeader() {
               </Link>
             ))}
           </nav>
-          <Link
-            to="/membership"
-            className="rounded-full px-5 py-2.5 text-sm font-medium bg-gradient-to-r from-gold to-gold/80 text-gold-foreground hover:shadow-glow transition-shadow"
-          >
-            Join Free
-          </Link>
+          {user ? (
+            <Link to="/dashboard" className="rounded-full px-4 py-2.5 text-sm font-medium glass hover:bg-white/15 transition inline-flex items-center gap-2">
+              <LayoutDashboard className="size-4" /> Dashboard
+            </Link>
+          ) : (
+            <Link to="/auth" className="rounded-full px-5 py-2.5 text-sm font-medium bg-gradient-to-r from-gold to-gold/80 text-gold-foreground hover:shadow-glow transition-shadow">
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>
