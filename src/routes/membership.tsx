@@ -36,9 +36,14 @@ function MembershipPage() {
     if (!open || open.id === "free") return;
     setLoading(true);
     try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("Please sign in again");
       // M-Pesa amounts are KES; convert USD price (rough × 130 KES). For demo.
       const amount = Math.max(1, Math.round(open.price * 130));
-      const res = await stk({ data: { phone, amount, plan: open.id } });
+      const res = await stk({ data: { phone, amount, plan: open.id, accessToken } });
+      if (!res.ok) throw new Error(res.message);
       toast.success(res.message);
       setOpen(null); setPhone("");
     } catch (err: any) {
